@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Akses Diblokir: Penjaga Jaringan Keluarga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-canvas: #f5f5f2;
+      --bg-surface: #ffffff;
+      --bg-muted: #ecece7;
+      --ink-primary: #111111;
+      --ink-secondary: #3f3f3a;
+      --ink-muted: #454540;
+      --signal-red: #c81e1e;
+      --signal-red-dark: #991b1b;
+      --signal-tint: #fef2f2;
+      --safe-green: #166534;
+      --safe-green-hover: #14532d;
+      --border-hard: #111111;
+      --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 100%;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      display: flex;
+      padding: clamp(12px, 3vw, 32px);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .poster {
+      margin: auto;
+      width: 100%;
+      max-width: 920px;
+      min-width: 0;
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-hard);
+      border-radius: 2px;
+      box-shadow: 4px 4px 0 var(--border-hard);
+      animation: posterEnter 0.35s var(--ease-out) both;
+    }
+
+    @keyframes posterEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Top Signal Header Band */
+    .signal-bar {
+      background-color: var(--signal-red);
+      color: #ffffff;
+      border-bottom: 2px solid var(--border-hard);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .signal-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      letter-spacing: 0.01em;
+    }
+
+    .signal-stamp {
+      background-color: var(--ink-primary);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 2px;
+      letter-spacing: 0.03em;
+    }
+
+    /* Core Layout Grid: Mobile First Stack */
+    .poster-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .verdict-zone {
+      padding: 22px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .verdict-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .verdict-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4.2vw, 2.85rem);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .verdict-desc {
+      margin: 0;
+      font-size: clamp(0.975rem, 1.4vw, 1.0625rem);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 46ch;
+    }
+
+    .noscript-note {
+      margin: 0;
+      padding: 12px 14px;
+      background-color: var(--signal-tint);
+      border: 1.5px solid var(--signal-red);
+      border-radius: 4px;
+      color: var(--signal-red-dark);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    /* Primary & Secondary Actions */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 4px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.25;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+    }
+
+    .btn:focus-visible,
+    .btn-utility:focus-visible,
+    .disclosure-trigger:focus-visible,
+    .footer-link:focus-visible {
+      outline: 3px solid var(--ink-primary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--safe-green);
+      color: #ffffff;
+      border: 2px solid var(--border-hard);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--safe-green-hover);
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--border-hard);
+    }
+
+    .btn-primary:active {
+      transform: translate(0, 0);
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 2px solid var(--border-hard);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-muted);
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--border-hard);
+    }
+
+    .btn-secondary:active {
+      transform: translate(0, 0);
+      box-shadow: none;
+    }
+
+    /* Right / Bottom Telemetry Zone */
+    .telemetry-zone {
+      background-color: var(--bg-muted);
+      border-top: 2px solid var(--border-hard);
+      padding: 20px 18px 22px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .block-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .domain-box {
+      background-color: var(--signal-tint);
+      border: 1.5px solid var(--signal-red);
+      border-radius: 4px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .domain-value {
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--signal-red-dark);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      user-select: text;
+    }
+
+    .btn-utility {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      width: 100%;
+      padding: 10px 14px;
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-hard);
+      border-radius: 4px;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-utility:hover {
+      background-color: #f4f4ef;
+    }
+
+    .btn-utility:active {
+      background-color: #e4e4dd;
+    }
+
+    .copy-feedback {
+      margin: 0;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      min-height: 1.2em;
+    }
+
+    .copy-feedback[data-state="error"] {
+      color: var(--signal-red-dark);
+    }
+
+    .copy-feedback[data-state="success"] {
+      color: var(--safe-green);
+    }
+
+    /* Countdown Module */
+    .countdown-box {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-hard);
+      border-radius: 4px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .countdown-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .countdown-status {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .countdown-number {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-hard);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background-color: var(--signal-red);
+      transform-origin: left center;
+      transition: width 0.9s linear, background-color 0.2s ease;
+    }
+
+    .progress-fill.paused {
+      background-color: var(--ink-muted);
+    }
+
+    /* Expandable Technical Details */
+    .disclosure-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .disclosure-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-hard);
+      border-radius: 4px;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .disclosure-trigger:hover {
+      background-color: #f4f4ef;
+    }
+
+    .disclosure-chevron {
+      flex-shrink: 0;
+      transition: transform 0.2s var(--ease-out);
+    }
+
+    .disclosure-trigger[aria-expanded="true"] .disclosure-chevron {
+      transform: rotate(180deg);
+    }
+
+    .disclosure-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s var(--ease-out);
+    }
+
+    .disclosure-panel.open {
+      grid-template-rows: 1fr;
+    }
+
+    .disclosure-inner {
+      overflow: hidden;
+    }
+
+    .meta-list {
+      margin: 0;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-hard);
+      border-radius: 4px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-bottom: 1px solid #d4d4ce;
+      padding-bottom: 8px;
+    }
+
+    .meta-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .meta-row dt {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .meta-row dd {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .meta-mono {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+
+    /* Footer */
+    .poster-footer {
+      border-top: 2px solid var(--border-hard);
+      background-color: var(--bg-surface);
+      padding: 8px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 16px;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-credit {
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      color: var(--ink-primary);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-link:hover {
+      color: var(--signal-red);
+    }
+
+    /* Tablet Breakpoint (620px - 899px): Distinct 2-column telemetry layout */
+    @media (min-width: 620px) {
+      .poster {
+        box-shadow: 6px 6px 0 var(--border-hard);
+      }
+
+      .signal-bar {
+        padding: 16px 28px;
+      }
+
+      .verdict-zone {
+        padding: 32px 28px;
+      }
+
+      .actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        min-width: 185px;
+      }
+
+      .telemetry-zone {
+        padding: 24px 28px 28px;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+      }
+
+      .disclosure-wrap {
+        grid-column: 1 / -1;
+      }
+
+      .poster-footer {
+        padding: 8px 28px;
+      }
+    }
+
+    /* Desktop Breakpoint (900px+): Asymmetric Checkpoint Poster */
+    @media (min-width: 900px) {
+      .poster-body {
+        grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
+      }
+
+      .verdict-zone {
+        padding: 40px 36px;
+        gap: 36px;
+      }
+
+      .telemetry-zone {
+        border-top: none;
+        border-left: 2px solid var(--border-hard);
+        padding: 32px 28px;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+      }
+
+      .disclosure-wrap {
+        grid-column: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .poster {
+        animation: none;
+      }
+
+      .btn,
+      .btn-utility,
+      .disclosure-chevron,
+      .disclosure-panel,
+      .progress-fill {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="poster">
+    <header class="signal-bar">
+      <div class="signal-brand">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <polygon
+            points="8.2,1.8 17.8,1.8 24.2,8.2 24.2,17.8 17.8,24.2 8.2,24.2 1.8,17.8 1.8,8.2"
+            stroke="#FFFFFF"
+            stroke-width="2"
+            fill="none"
+          />
+          <line x1="7.5" y1="13" x2="18.5" y2="13" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="square" />
+        </svg>
+        <span>Penjaga Jaringan Keluarga</span>
+      </div>
+      <div class="signal-stamp" role="status">STATUS: DIBLOKIR</div>
+    </header>
+
+    <div class="poster-body">
+      <section class="verdict-zone" aria-labelledby="verdictHeading">
+        <div class="verdict-copy">
+          <h1 id="verdictHeading" class="verdict-title">
+            Akses ke halaman ini dihentikan.
+          </h1>
+          <p class="verdict-desc">
+            Jaringan keluarga yang dikelola oleh Naufal Riansyah memblokir alamat ini untuk menjaga keamanan dan kenyamanan perangkat di rumah.
+          </p>
+          <noscript>
+            <p class="noscript-note">
+              JavaScript nonaktif di peramban Anda. Pengalihan otomatis berhenti, silakan gunakan tombol Kembali ke Google.
+            </p>
+          </noscript>
+        </div>
+
+        <div class="actions">
+          <button id="goBackBtn" type="button" class="btn btn-primary" onclick="goHome()">
+            Kembali ke Google
+          </button>
+          <a
+            id="feedbackBtn"
+            href="https://github.com/naufalriansyah"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            Laporkan ke Pengelola
+          </a>
+        </div>
+      </section>
+
+      <aside class="telemetry-zone" aria-label="Informasi blokir dan pengalihan">
+        <div class="telemetry-grid">
+          <div class="block-card">
+            <p class="field-label">Domain yang dibatasi</p>
+            <div class="domain-box">
+              <code id="target-domain" class="domain-value" data-state="loading">Memeriksa domain...</code>
+              <span class="sr-only" id="domain-cmd">loading...</span>
+              <button id="copyDomainBtn" type="button" class="btn-utility">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="5" y="5" width="9" height="9" rx="1" stroke="#111111" stroke-width="1.5" />
+                  <path d="M11 3H3C2.44772 3 2 3.44772 2 4V12" stroke="#111111" stroke-width="1.5" stroke-linecap="square" />
+                </svg>
+                <span>Salin domain</span>
+              </button>
+              <p id="copyFeedback" class="copy-feedback" role="status" aria-live="polite" hidden></p>
+            </div>
+          </div>
+
+          <div class="block-card">
+            <p class="field-label">Pengalihan otomatis</p>
+            <div class="countdown-box">
+              <div class="countdown-head">
+                <p id="redirectStatus" class="countdown-status">Ke Google dalam</p>
+                <span class="countdown-number"><span id="timer">10</span> dtk</span>
+              </div>
+              <div
+                class="progress-track"
+                role="progressbar"
+                aria-label="Sisa waktu pengalihan otomatis"
+                aria-valuemin="0"
+                aria-valuemax="10"
+                aria-valuenow="10"
+                id="progressTrack"
+              >
+                <div id="progressBar" class="progress-fill"></div>
+              </div>
+              <button id="pauseBtn" type="button" class="btn-utility" aria-pressed="false">
+                Jeda hitungan
+              </button>
+            </div>
+          </div>
+
+          <div class="disclosure-wrap">
+            <button
+              id="moreInfoBtn"
+              type="button"
+              class="disclosure-trigger"
+              aria-expanded="false"
+              aria-controls="moreInfoPanel"
+            >
+              <span>Detail teknis blokir</span>
+              <svg class="disclosure-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M3.5 6L8 10.5L12.5 6" stroke="#111111" stroke-width="1.75" stroke-linecap="square" />
+              </svg>
+            </button>
+
+            <div id="moreInfoPanel" class="disclosure-panel" hidden>
+              <div class="disclosure-inner">
+                <dl class="meta-list">
+                  <div class="meta-row">
+                    <dt>Kebijakan</dt>
+                    <dd>Keamanan Jaringan Keluarga Aktif</dd>
+                  </div>
+                  <div class="meta-row">
+                    <dt>Pengelola</dt>
+                    <dd>Naufal Riansyah</dd>
+                  </div>
+                  <div class="meta-row">
+                    <dt>Waktu tercatat</dt>
+                    <dd id="timestamp" class="meta-mono">Memuat waktu...</dd>
+                  </div>
+                  <div class="meta-row">
+                    <dt>Tujuan aman</dt>
+                    <dd class="meta-mono">https://www.google.com</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="poster-footer">
+      <p class="footer-credit">Dijaga oleh jaringan rumah</p>
+      <a
+        href="https://github.com/naufalriansyah"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="footer-link"
+      >
+        github.com/naufalriansyah
+      </a>
+    </footer>
+  </main>
+
+  <script>
+    const SAFE_HOME_URL = 'https://www.google.com';
+    const FEEDBACK_URL = 'https://github.com/naufalriansyah';
+
+    const rawHostname = window.location.hostname;
+    const isFilePreview = window.location.protocol === 'file:' && !rawHostname;
+    const displayDomain = rawHostname || (isFilePreview ? 'Pratinjau lokal (tanpa hostname aktif)' : 'domain-tidak-diketahui');
+    const copyableDomain = rawHostname || 'unknown-domain';
+
+    const targetDomainEl = document.getElementById('target-domain');
+    const domainCmdEl = document.getElementById('domain-cmd');
+    if (targetDomainEl) {
+      targetDomainEl.textContent = displayDomain;
+      targetDomainEl.setAttribute('data-state', rawHostname ? 'ready' : 'empty');
+    }
+    if (domainCmdEl) {
+      domainCmdEl.textContent = copyableDomain;
+    }
+
+    const now = new Date();
+    const formattedTimestamp =
+      now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0') + ' ' +
+      String(now.getHours()).padStart(2, '0') + ':' +
+      String(now.getMinutes()).padStart(2, '0') + ':' +
+      String(now.getSeconds()).padStart(2, '0');
+    const timestampEl = document.getElementById('timestamp');
+    if (timestampEl) {
+      timestampEl.textContent = formattedTimestamp;
+    }
+
+    const redirectStatusEl = document.getElementById('redirectStatus');
+    function goHome() {
+      if (redirectStatusEl) {
+        redirectStatusEl.textContent = 'Mengalihkan ke Google...';
+      }
+      window.location.href = SAFE_HOME_URL;
+    }
+
+    function sendFeedback() {
+      window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer');
+    }
+
+    // Copy blocked domain with graceful clipboard fallback + status state
+    const copyDomainBtn = document.getElementById('copyDomainBtn');
+    const copyFeedbackEl = document.getElementById('copyFeedback');
+    let copyResetTimer = null;
+
+    function showCopyMessage(text, state) {
+      if (!copyFeedbackEl) return;
+      copyFeedbackEl.hidden = false;
+      copyFeedbackEl.textContent = text;
+      copyFeedbackEl.setAttribute('data-state', state);
+      if (copyResetTimer) clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        copyFeedbackEl.hidden = true;
+      }, 3000);
+    }
+
+    if (copyDomainBtn) {
+      copyDomainBtn.addEventListener('click', async () => {
+        const textToCopy = rawHostname || copyableDomain;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(textToCopy);
+            showCopyMessage('Alamat domain tersalin.', 'success');
+            return;
+          }
+          const helper = document.createElement('textarea');
+          helper.value = textToCopy;
+          helper.setAttribute('readonly', '');
+          helper.style.position = 'fixed';
+          helper.style.left = '-9999px';
+          helper.style.top = '0';
+          document.body.appendChild(helper);
+          helper.focus({ preventScroll: true });
+          helper.select();
+          helper.setSelectionRange(0, helper.value.length);
+          const copied = document.execCommand('copy');
+          document.body.removeChild(helper);
+          copyDomainBtn.focus({ preventScroll: true });
+          if (copied) {
+            showCopyMessage('Alamat domain tersalin.', 'success');
+          } else {
+            showCopyMessage('Gagal menyalin otomatis. Salin teks domain di atas secara manual.', 'error');
+          }
+        } catch (_err) {
+          showCopyMessage('Gagal menyalin otomatis. Salin teks domain di atas secara manual.', 'error');
+        }
+      });
+    }
+
+    // Technical details accordion with Escape key support
+    const moreInfoBtn = document.getElementById('moreInfoBtn');
+    const moreInfoPanel = document.getElementById('moreInfoPanel');
+
+    function setPanelState(open) {
+      if (!moreInfoBtn || !moreInfoPanel) return;
+      moreInfoBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        moreInfoPanel.hidden = false;
+        requestAnimationFrame(() => {
+          moreInfoPanel.classList.add('open');
+        });
+      } else {
+        moreInfoPanel.classList.remove('open');
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) {
+          moreInfoPanel.hidden = true;
+        } else {
+          const onEnd = (e) => {
+            if (e.propertyName === 'grid-template-rows' && moreInfoBtn.getAttribute('aria-expanded') === 'false') {
+              moreInfoPanel.hidden = true;
+            }
+          };
+          moreInfoPanel.addEventListener('transitionend', onEnd, { once: true });
+        }
+      }
+    }
+
+    if (moreInfoBtn && moreInfoPanel) {
+      moreInfoBtn.addEventListener('click', () => {
+        const isCurrentlyOpen = moreInfoBtn.getAttribute('aria-expanded') === 'true';
+        setPanelState(!isCurrentlyOpen);
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && moreInfoBtn.getAttribute('aria-expanded') === 'true') {
+          setPanelState(false);
+          moreInfoBtn.focus();
+        }
+      });
+    }
+
+    // 10-second auto-redirect countdown with pause/resume control
+    const totalTime = 10;
+    let timeLeft = totalTime;
+    const startPaused = new URLSearchParams(window.location.search).get('preview') === '1';
+    let isPaused = startPaused;
+
+    const timerEl = document.getElementById('timer');
+    const progressBarEl = document.getElementById('progressBar');
+    const progressTrackEl = document.getElementById('progressTrack');
+    const pauseBtn = document.getElementById('pauseBtn');
+
+    function syncPauseUI() {
+      if (pauseBtn) {
+        pauseBtn.setAttribute('aria-pressed', String(isPaused));
+        pauseBtn.textContent = isPaused ? 'Lanjutkan hitungan' : 'Jeda hitungan';
+      }
+      if (redirectStatusEl) {
+        redirectStatusEl.textContent = isPaused ? 'Pengalihan dijeda' : 'Ke Google dalam';
+      }
+    }
+
+    function renderCountdown() {
+      if (timerEl) timerEl.textContent = String(timeLeft);
+      if (progressBarEl) {
+        progressBarEl.style.width = `${(timeLeft / totalTime) * 100}%`;
+        progressBarEl.classList.toggle('paused', isPaused);
+      }
+      if (progressTrackEl) {
+        progressTrackEl.setAttribute('aria-valuenow', String(timeLeft));
+      }
+    }
+
+    const countdownInterval = setInterval(() => {
+      if (isPaused) return;
+      timeLeft -= 1;
+      if (timeLeft < 0) timeLeft = 0;
+      renderCountdown();
+      if (timeLeft <= 0) {
+        clearInterval(countdownInterval);
+        goHome();
+      }
+    }, 1000);
+
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', () => {
+        isPaused = !isPaused;
+        syncPauseUI();
+        renderCountdown();
+      });
+    }
+
+    syncPauseUI();
+    renderCountdown();
+  </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"7ba303eecd8a4317b8cc7f83da557011","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
